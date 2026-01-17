@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <title>Últimos movimientos</title>
+</head>
+<body>
+    <div class="container mt-4">
+        <div class="p-4 mb-4 bg-primary bg-gradient text-white rounded-3 shadow-lg">
+            <h2 class="mb-0">Últimos movimientos</h2>
+        </div>
+        <form class="mb-3">
+            <div class="row g-2 align-items-center">
+                <div class="col-auto">
+                    <label for="filtroTipo" class="col-form-label fw-semibold">Filtrar por tipo:</label>
+                </div>
+                <div class="col-auto">
+                    <select id="filtroTipo" class="form-select rounded-pill">
+                        <option value="todos">Todos</option>
+                        <option value="Depósito">Depósito</option>
+                        <option value="Transferencia">Transferencia</option>
+                        <option value="Compra">Compra</option>
+                    </select>
+                </div>
+            </div>
+        </form>
+        <div class="col-12 col-sm-6 col-lg-6y p-0">
+            <ul class="list-group mt-3 shadow-sm rounded-3 overflow-hidden" id="listaMovimientos"></ul>
+        </div>
+        <a class="btn btn-primary mt-3 rounded-pill" role="button" href="menu.html">Volver al menú principal</a>
+    </div>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script>
+        
+        function getTipoTransaccion(tipo) {
+            if (tipo === 'Depósito') return 'Depósito';
+            if (tipo === 'Transferencia') return 'Transferencia';
+            if (tipo === 'Compra') return 'Compra';
+            return tipo;
+        }
+
+        // funcion para filtrar
+        function mostrarUltimosMovimientos(filtro) {
+            let movimientos = JSON.parse(localStorage.getItem('movimientos')) || [];
+            if (filtro && filtro !== 'todos') {
+                movimientos = movimientos.filter(mov => mov.tipo === filtro);
+            }
+            movimientos = movimientos.reverse();
+            const $lista = $('#listaMovimientos');
+            $lista.empty();
+            if (movimientos.length === 0) {
+                $lista.append('<li class="list-group-item">No hay movimientos registrados.</li>');
+                return;
+            }
+            movimientos.forEach(mov => {
+                let label = getTipoTransaccion(mov.tipo);
+                let badgeClass = mov.tipo === 'Depósito' ? 'success' : (mov.tipo === 'Transferencia' ? 'danger' : 'secondary');
+                let signo = mov.tipo === 'Depósito' ? '+' : '-';
+                let destinatario = mov.destinatario ? ` a ${mov.destinatario.length > 20 ? mov.destinatario.substring(0, 20) + '...' : mov.destinatario}` : '';
+                $lista.append(`
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>${label}${destinatario}</span>
+                        <span>
+                            <span class="badge bg-${badgeClass} rounded-pill">${signo} $${mov.monto}</span>
+                            <span class="ms-2 text-muted">${mov.fecha}</span>
+                        </span>
+                    </li>
+                `);
+            });
+        }
+
+        //aplica filtro y muestra transacciones
+        $(document).ready(function() {
+            mostrarUltimosMovimientos('todos');
+            $('#filtroTipo').on('change', function() {
+                mostrarUltimosMovimientos($(this).val());
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <title>Enviar Dinero</title>
+</head>
+<body>
+    <div class="container mt-4">
+        <div class="p-4 mb-4 bg-primary bg-gradient text-white rounded-3 shadow-lg">
+            <h2 class="mb-0">Enviar Dinero</h2>
+        </div>
+        <div class="card col-12 col-sm-8 col-lg-6 mb-3 mt-2 shadow-sm rounded-3">
+            <form class="p-3 bg-white rounded-3">
+                <label class="form-label fw-semibold" for="destinatario">Buscar destinatario</label>
+                <div class="input-group mb-3">
+                    <input class="form-control rounded-pill" type="text" id="destinatario" name="destinatario" placeholder="Nombre o email">
+                    <button class="btn btn-info rounded-pill ms-2" type="submit">Buscar</button>
+                </div>
+            </form>
+        </div>
+        <div id="contactList" class="mb-4"></div>
+        <div id="alert-container"></div>
+
+        <!--botones principales-->
+        <div class="gap-2 flex-sm-row d-flex flex-column mb-4">
+            <button id="btnEnviarDinero" class="btn btn-success btn-lg rounded-pill mb-4">Enviar dinero</button>
+            <button type="button" class="btn btn-warning btn-lg rounded-pill mb-4" data-bs-toggle="modal" data-bs-target="#contactModal">Agregar nuevo contacto</button>
+            <a class="btn btn-outline-primary btn-lg ms-2 rounded-pill mb-4" role="button" href="menu.html">Volver al menú principal</a>
+        </div>
+
+        <!-- modal de contacto -->
+        <div class="modal fade" id="contactModal" tabindex="-1" aria-labelledby="contactModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="contactModalLabel">Agregar Nuevo Contacto <span class="badge bg-info text-dark rounded-pill ms-2">Nuevo</span></h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="contactForm">
+                            <div class="mb-3">
+                                <label for="nombre" class="form-label">Nombre y Apellido</label>
+                                <input type="text" class="form-control" id="nombre" name="nombre" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="cbu" class="form-label">Número de CBU</label>
+                                <input type="number" class="form-control" id="cbu" name="cbu" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="alias" class="form-label">Alias</label>
+                                <input type="text" class="form-control" id="alias" name="alias" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="banco" class="form-label">Nombre del banco</label>
+                                <input type="text" class="form-control" id="banco" name="banco" required>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-outline-secondary rounded-pill" data-bs-dismiss="modal">Cancelar</button>
+                                <button type="submit" class="btn btn-primary rounded-pill">Guardar Contacto</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>    
+    </div>
+
+    <!-- modal de monto -->
+    <div class="modal fade" id="montoModal" tabindex="-1" aria-labelledby="montoModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+        <div class="modal-header">
+            <h5 class="modal-title" id="montoModalLabel">Enviar dinero</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+            <form id="montoForm">
+            <div class="mb-3">
+                <label for="montoInput" class="form-label fw-semibold">Monto a enviar</label>
+                <input type="number" class="form-control" id="montoInput" name="montoInput" min="1" required>
+            </div>
+            <div class="mb-3">
+                    <span>Saldo actual: $<span id="saldoActual"></span></span>
+                </div>
+            <input type="hidden" id="contactoSeleccionadoIdx">
+            <div id="alert-container-modal"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary rounded-pill" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" class="btn btn-success rounded-pill">Confirmar envío</button>
+            </div>
+            </form>
+        </div>
+        </div>
+    </div>
+    </div>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script>
+    if (localStorage.getItem('saldo') === null) {
+        localStorage.setItem('saldo', '300000');
+    }
+    $(document).ready(function() {
+
+        const saldo = parseInt(localStorage.getItem('saldo'), 10);
+        $('#saldoActual').text(saldo.toLocaleString('es-CL'));
+        //contactos
+        function mostrarContactos(filtro = '') {
+            const contactos = JSON.parse(localStorage.getItem('contactos')) || [];
+            let filtrados = contactos;
+            if (filtro) {
+                const f = filtro.toLowerCase();
+                filtrados = contactos.filter(c => c.nombre.toLowerCase().includes(f) || c.alias.toLowerCase().includes(f));
+            }
+            if (filtrados.length === 0) {
+                $('#contactList').html('<p class="text-muted">No hay contactos guardados.</p>');
+                $('#btnEnviarDinero').hide();
+                return;
+            }
+            let html = '<h4>Contactos guardados</h4><ul class="list-group">';
+            filtrados.forEach((contacto, idx) => {
+                html += `
+                <li class="list-group-item d-flex align-items-center">
+                    <input type="radio" name="contactoSeleccionado" id="contacto${idx}" value="${idx}" class="form-check-input me-2">
+                    <label for="contacto${idx}" class="form-check-label flex-grow-1">
+                        <strong>${contacto.nombre}</strong> <br>
+                        CBU: ${contacto.cbu} | Alias: ${contacto.alias} | Banco: ${contacto.banco}
+                    </label>
+                </li>
+                `;
+            });
+            html += '</ul>';
+            $('#contactList').html(html);
+            $('#btnEnviarDinero').hide();
+        }
+
+        mostrarContactos();
+
+        // para filtrar contactos
+        $('form.p-3').submit(function(e) {
+            e.preventDefault();
+            const filtro = $('#destinatario').val();
+            mostrarContactos(filtro);
+        });
+
+        //para mostrar boton y resaltar contacto seleccionado
+        $(document).on('change', 'input[name="contactoSeleccionado"]', function() {
+            $('.list-group-item').removeClass('active');
+            $(this).closest('.list-group-item').addClass('active');
+            $('#btnEnviarDinero').show();
+        });
+
+        // valida y guarda contacto
+        $('#contactForm').submit(function(e) {
+            e.preventDefault();
+            const nombre = $('#nombre').val().trim();
+            const cbu = $('#cbu').val().trim();
+            const alias = $('#alias').val().trim();
+            const banco = $('#banco').val().trim();
+            if (!nombre || !cbu || !alias || !banco) {
+                $('#alert-container').html('<div class="alert alert-danger alert-dismissible fade show" role="alert">Todos los campos son obligatorios.<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>');
+                return;
+            }
+            if (!/^\d{8,22}$/.test(cbu)) {
+                $('#alert-container').html(
+                    '<div class="alert alert-danger alert-dismissible fade show" role="alert">El CBU debe tener entre 8 y 22 dígitos.<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>'
+                );
+                return;
+            }
+            let contactos = JSON.parse(localStorage.getItem('contactos')) || [];
+            if (contactos.some(c => c.cbu === cbu)) {
+                $('#alert-container').html(
+                    '<div class="alert alert-danger alert-dismissible fade show" role="alert">Ya existe un contacto con ese CBU.<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>'
+                );
+                return;
+            }
+            contactos.push({ nombre, cbu, alias, banco });
+            localStorage.setItem('contactos', JSON.stringify(contactos));
+            $('#contactForm')[0].reset();
+            var modal = bootstrap.Modal.getInstance(document.getElementById('contactModal'));
+            modal.hide();
+            $('#alert-container').html(
+                '<div class="alert alert-success alert-dismissible fade show" role="alert">Contacto guardado exitosamente.<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>'
+            );
+            $('#destinatario').val('');
+            mostrarContactos();
+        });
+
+        // muestra el modal para enviar money
+        $('#btnEnviarDinero').on('click', function() {
+            const seleccionado = $('input[name="contactoSeleccionado"]:checked');
+            if (!seleccionado.length) {
+                $('#alert-container').html('<div class="alert alert-warning alert-dismissible fade show" role="alert">Selecciona un contacto para enviar dinero.<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>');
+                return;
+            }
+            $('#contactoSeleccionadoIdx').val(seleccionado.val());
+            $('#montoInput').val('');
+            var montoModal = new bootstrap.Modal(document.getElementById('montoModal'));
+            montoModal.show();
+        });
+
+        //para enviar
+        $('#montoForm').submit(function(e) {
+            e.preventDefault();
+            const idx = parseInt($('#contactoSeleccionadoIdx').val(), 10);
+            let contactos = JSON.parse(localStorage.getItem('contactos')) || [];
+            const nombreContacto = contactos[idx].nombre;
+            let monto = parseInt($('#montoInput').val(), 10);
+            if (isNaN(monto) || monto <= 0) {
+                $('#alert-container').html(
+                    '<div class="alert alert-danger alert-dismissible fade show" role="alert">Monto inválido.<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>'
+                );
+                return;
+            }
+            let saldo = parseInt(localStorage.getItem('saldo'), 10);
+            if (isNaN(saldo)) saldo = 0;
+            if (monto > saldo) {
+                $('#alert-container-modal').html(
+                    '<div class="alert alert-danger alert-dismissible fade show" role="alert">Saldo insuficiente.<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>'
+                );
+                return;
+            }
+            saldo -= monto;
+            localStorage.setItem('saldo', saldo);
+            let movimientos = JSON.parse(localStorage.getItem('movimientos')) || [];
+            movimientos.push({
+                tipo: 'Transferencia',
+                monto: monto,
+                destinatario: nombreContacto,
+                fecha: new Date().toLocaleString()
+            });
+            localStorage.setItem('movimientos', JSON.stringify(movimientos));
+            $('#montoForm')[0].reset();
+            var montoModal = bootstrap.Modal.getInstance(document.getElementById('montoModal'));
+            montoModal.hide();
+            $('#alert-container').html(
+                '<div class="alert alert-success alert-dismissible fade show mt-3" role="alert">Dinero enviado correctamente.<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>'
+            );
+        });
+    });
+
+
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

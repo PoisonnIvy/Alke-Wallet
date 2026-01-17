@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <title>Login</title>
+</head>
+<body>
+    <div class="d-flex justify-content-center align-items-center min-vh-100">
+        <div class="card p-4 shadow rounded-3 col-11 col-sm-8 col-md-6 col-lg-4">
+            <div class="bg-info bg-gradient text-white p-3 rounded-2 mb-3 text-center">
+                <h1 class="display-6 fw-bold">Login</h1>
+            </div>
+            <form id="loginForm">
+                <div class="mb-3">
+                    <label for="email" class="form-label">Email</label>
+                    <input id="email" type="email" class="form-control rounded-pill">
+                </div>
+                <div class="mb-3">
+                    <label for="password" class="form-label">Contraseña</label>
+                    <input id="password" type="password" class="form-control rounded-pill">
+                </div>
+                <button type="submit" class="btn btn-warning btn-lg w-100 rounded-pill shadow-sm">Iniciar sesión</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script>
+        const real_email = "email@mail.com";
+        const real_password = "password123";
+
+        $('#loginForm').submit(function(e){
+            e.preventDefault();
+            const email = $('#email').val();
+            const password = $('#password').val();
+
+            if (email === real_email && password === real_password) {
+                showToast(message='Iniciando sesión',1500,true);
+                setTimeout(() => { window.location.href = 'menu.html'; }, 1500);
+            } else {
+                showToast(message='Email o contraseña incorrectos');
+            }
+        });
+
+    </script>
+    <script src="toast.js"></script>
+</body>
+</html>

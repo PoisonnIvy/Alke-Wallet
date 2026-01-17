@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <title>Menu</title>
+</head>
+<body>
+    <div class="container mt-4">
+        <div class="p-4 mb-4 bg-primary bg-gradient text-white rounded-3 shadow-lg">
+            <h1 class="display-6 fw-bold d-flex align-items-center justify-content-between mb-0">
+                <span>Menu Principal</span>
+                </h1>
+                </div>
+        <div class="row">
+            <div class="col-12 col-sm-6 col-lg-4 mb-4">
+                <div class="card shadow-sm rounded-3 border-0">
+                    <div class="card-body bg-white rounded-3 p-4">
+                        <p class="mb-1 small text-muted">Saldo actual</p>
+                        <h2 class="display-5 fw-bold mb-0">$<span id="saldo"></span></h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="gap-2 flex-sm-row d-flex flex-column mb-4">
+            <a id="btnDeposit" class="btn btn-info btn-lg rounded-pill" role="button">Depositar</a>
+            <a id="btnSendMoney" class="btn btn-info btn-lg rounded-pill" role="button">Enviar dinero</a>
+            <a id="btnTransactions" class="btn btn-secondary btn-lg rounded-pill" role="button">Últimos Movimientos</a>
+            <a id="btnLogout" class="btn btn-danger btn-lg rounded-pill" role="button">Cerrar sesión</a>
+        </div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script>
+            if (localStorage.getItem('saldo') === null) {
+                localStorage.setItem('saldo', '300000');
+            }
+            $('#saldo').text(parseInt(localStorage.getItem('saldo'), 10).toLocaleString('es-CL'));
+
+            $('#btnDeposit').on('click', function() {
+                showToast(message="Redirigiendo a la página de Depósito");
+                setTimeout(() => { window.location.href = 'deposit.html'; }, 1500);
+            });
+            $('#btnSendMoney').on('click', function() {
+                showToast(message="Redirigiendo a la página de Enviar dinero");
+                setTimeout(() => { window.location.href = 'sendmoney.html'; }, 1500);
+            });
+            $('#btnTransactions').on('click', function() {
+                showToast(message="Redirigiendo a la página de Últimos Movimientos");
+                setTimeout(() => { window.location.href = 'transactions.html'; }, 1500);
+            });
+            $('#btnLogout').on('click', function() {
+                showToast(message="Cerrando sesión",1500,true);
+                setTimeout(() => { window.location.href = 'index.html'; }, 1500);
+            });
+    </script>
+    <script src="toast.js"></script>
+    
+</body>
+</html>

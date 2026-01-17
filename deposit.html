@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <title>Depositar</title>
+</head>
+<body>
+    <div class="container mt-4">
+        <div class="p-4 mb-4 bg-primary bg-gradient text-white rounded-3 shadow-lg">
+            <h1 class="display-6 fw-bold">Depositar Dinero</h1>
+        </div>
+        <div class="card col-12 col-sm-8 col-lg-4 mb-4 shadow-sm rounded-3">
+            <form id="depositForm" class="p-4 bg-white rounded-3">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" for="cantidad">Monto a depositar</label>
+                    <div class="input-group">
+                        <input class="form-control rounded-pill" type="number" id="cantidad" name="cantidad" placeholder="0.00">
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <span class="fw-semibold">Saldo actual: $<span id="saldoActual"></span></span>
+                </div>
+                <div id="leyendaDeposito" class="mb-3"></div>
+                <div id="alert-container"></div>
+                <button type="submit" class="btn btn-success btn-lg rounded-pill shadow-sm">Realizar depósito</button>
+                <a class="btn btn-outline-secondary btn-lg ms-auto rounded-pill" role="button" href="menu.html">Volver</a>
+            </form>
+        </div>
+    </div>
+
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script>
+
+    if (localStorage.getItem('saldo') === null) {
+        localStorage.setItem('saldo', '300000');
+    }
+
+    $(document).ready(function() {
+        const saldo = parseInt(localStorage.getItem('saldo'), 10);
+        $('#saldoActual').text(saldo.toLocaleString('es-CL'));
+
+        $('#depositForm').submit(function(e) {
+            e.preventDefault();
+            const monto = parseInt($('#cantidad').val(), 10);
+            if (isNaN(monto) || monto <= 0) {
+                $('#alert-container').html(
+                    '<div class="alert alert-danger alert-dismissible fade show" role="alert">Ingresa un monto válido.</div>'
+                );
+                return;
+            }
+            let saldo = parseInt(localStorage.getItem('saldo'), 10);
+            saldo += monto;
+            localStorage.setItem('saldo', saldo);
+            let movimientos = JSON.parse(localStorage.getItem('movimientos')) || [];
+            movimientos.push({
+                tipo: 'Depósito',
+                monto: monto,
+                fecha: new Date().toLocaleString()
+            });
+            localStorage.setItem('movimientos', JSON.stringify(movimientos));
+            $('#leyendaDeposito').html(
+                '<span class="text-success fw-semibold">Has depositado: $' + monto.toLocaleString('es-CL') + '</span>'
+            );
+            $('#alert-container').html(
+                '<div class="alert alert-success alert-dismissible fade show" role="alert">Depósito realizado con éxito.</div>'
+            );
+            setTimeout(function() {
+                window.location.href = 'menu.html';
+            }, 2000);
+        });
+    });
+
+    </script>
+</body>
+</html>
